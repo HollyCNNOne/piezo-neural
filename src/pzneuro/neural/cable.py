@@ -36,7 +36,7 @@ def _lap_1d(y):
 def solve_cable(x, phi_e, *, a_um=0.5, R_i_ohm_cm=35.4, C_m=1.0,
                 t_span=(0.0, 50.0), dt_eval=0.01, I_app=None, params=None,
                 fiber_type="hh", node_len_um=1.0, inter_um=None,
-                rtol=1e-6, atol=1e-6):
+                passive_end_nodes=0, rtol=1e-6, atol=1e-6):
     """解 cable，返回 dict{t, V, x, f, phi_e, ...}。
 
     x, phi_e 同长：x 单位 cm、phi_e 单位 mV。fiber_type 见模块 docstring。
@@ -50,6 +50,7 @@ def solve_cable(x, phi_e, *, a_um=0.5, R_i_ohm_cm=35.4, C_m=1.0,
     if fiber_type == "mrg":
         return _solve_mrg(x, phi_e, a_um=a_um, R_i_ohm_cm=R_i_ohm_cm,
                           node_len_um=node_len_um, inter_um=inter_um,
+                          passive_end_nodes=passive_end_nodes,
                           t_span=t_span, dt_eval=dt_eval, I_app=I_app,
                           rtol=rtol, atol=atol)
     return _solve_hh(x, phi_e, a_um=a_um, R_i_ohm_cm=R_i_ohm_cm, C_m=C_m,
@@ -132,7 +133,7 @@ def _mrg_compartments(L_cm, node_len_um, inter_um):
 
 
 def _solve_mrg(x, phi_e, *, a_um, R_i_ohm_cm, node_len_um, inter_um,
-               t_span, dt_eval, I_app, rtol, atol):
+               passive_end_nodes, t_span, dt_eval, I_app, rtol, atol):
     """双缆(double-cable) MRG：每隔室两个电位 V_i(轴浆) + V_pa(轴周间隙)。
 
     第一缆（轴膜，V_i ↔ V_pa）：节点有源 MRG 膜，结间被动漏电 G_AXOLEMMA/E_AXOLEMMA。
@@ -152,6 +153,16 @@ def _solve_mrg(x, phi_e, *, a_um, R_i_ohm_cm, node_len_um, inter_um,
 
     centers, lengths, is_node = _mrg_compartments(L_cm, node_len_um, inter_um)
     N = centers.size
+
+    # 吸收边界：两端 passive_end_nodes 个节点做成被动（有源通道关闭，只剩漏电），
+    # 让阳极断开反弹在被动段耗散，不产生边缘假放电（exp001）。
+    is_active = is_node.copy()
+    if passive_end_nodes > 0:
+        node_idx = np.nonzero(is_node)[0]
+        k = min(passive_end_nodes, max(0, node_idx.size // 2))
+        if k > 0:
+            is_active[node_idx[:k]] = False
+            is_active[node_idx[-k:]] = False
 
     # 第一缆：轴膜面积/电容（节点有源 / 结间被动）
     A_a = 2.0 * np.pi * a * lengths                  # cm²
@@ -192,7 +203,7 @@ def _solve_mrg(x, phi_e, *, a_um, R_i_ohm_cm, node_len_um, inter_um,
         m = y[2 * N:3 * N]; h = y[3 * N:4 * N]
         p = y[4 * N:5 * N]; s = y[5 * N:6 * N]
         Vax = Vi - Vp                                   # 轴膜电位
-        i_ax = mrg_ion_current(Vax, m, h, p, s, is_node)  # µA/cm² 轴膜电流(向外)
+        i_ax = mrg_ion_current(Vax, m, h, p, s, is_active)  # µA/cm² 轴膜电流(向外)
         inj = 0.0 if I_app_call is None else I_app_call(t)
         # 轴浆轴向
         Vi_l = np.concatenate([[Vi[0]], Vi[:-1]]); Vi_r = np.concatenate([Vi[1:], [Vi[-1]]])
@@ -210,7 +221,7 @@ def _solve_mrg(x, phi_e, *, a_um, R_i_ohm_cm, node_len_um, inter_um,
         #   C_a d(Vi-Vp)/dt = axial_i - A_a i_ax + A_a inj
         #   => dVi/dt = (axial_i - A_a i_ax + A_a inj)/(C_a A_a) + dVp/dt
         dVi = (axial_i - A_a * i_ax + A_a * inj) / (C_a * A_a) + dVp
-        dm, dh, dp, ds = mrg_gate_rhs(Vax, m, h, p, s, is_node)
+        dm, dh, dp, ds = mrg_gate_rhs(Vax, m, h, p, s, is_active)
         return np.concatenate([dVi, dVp, dm, dh, dp, ds])
 
     t_eval = np.arange(t_span[0], t_span[1], dt_eval)
