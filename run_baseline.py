@@ -88,13 +88,25 @@ hist = train(model, MAT, SIGMA0, L, H, epochs=EPOCHS, n_int=N_INT,
              n_bc=N_BC, lr=LR, seed=SEED, lr_decay=args.lr_decay,
              loss_fn=loss_fn, lbfgs=args.lbfgs, lbfgs_steps=args.lbfgs_steps)
 
-plt.figure(figsize=(5, 3.5))
-plt.semilogy(hist)
-plt.xlabel("epoch")
-plt.ylabel("loss")
-plt.title("training loss")
-plt.tight_layout()
-plt.savefig(os.path.join(OUTDIR, "loss_history.png"), dpi=150)
+# 保存 loss 历史（可复现，之后不重训也能重画）
+hist = np.asarray(hist, dtype=float)
+np.savetxt(os.path.join(OUTDIR, "loss_history.csv"), hist, header="loss", comments="")
+
+# 损失曲线：更大 + 半对数 + 滚动均值趋势线，避免逐 epoch 噪声把收敛压得看不清
+fig, ax = plt.subplots(figsize=(7.5, 4.2))
+ax.semilogy(hist, lw=0.4, alpha=0.45, color="tab:blue", label="per-epoch loss")
+win = max(1, len(hist) // 40)
+if len(hist) > win:
+    smooth = np.convolve(hist, np.ones(win) / win, mode="valid")
+    ax.semilogy(np.arange(win - 1, len(hist)), smooth, lw=2.0, color="tab:red",
+                label="rolling mean (win=%d)" % win)
+ax.set_xlabel("epoch")
+ax.set_ylabel("loss (log scale)")
+ax.set_title("PINN training loss  (final = %.2e)" % hist[-1])
+ax.grid(True, which="both", ls=":", alpha=0.4)
+ax.legend(loc="upper right")
+fig.tight_layout()
+fig.savefig(os.path.join(OUTDIR, "loss_history.png"), dpi=150)
 plt.close()
 
 # ------------------ 验证：与解析解对比 ------------------
@@ -122,8 +134,8 @@ for ax, g_c in zip(axes, [0.1, 0.3, 0.5]):   # g_c 是占位耦合常数（量�
     ax.plot(t, v)
     ax.set_title("g_c=%.1f, I0=%.3f, spikes=%d" % (g_c, I0, n_spk))
     ax.set_xlabel("t")
-    ax.set_ylabel("v (膜电位)")
-fig.suptitle("压电电势 -> FHN 神经放电（阈值演示）")
+    ax.set_ylabel("membrane potential v")
+fig.suptitle("Piezoelectric potential -> FHN firing (threshold demo)")
 plt.tight_layout()
 plt.savefig(os.path.join(OUTDIR, "fhn_spikes.png"), dpi=150)
 plt.close()
