@@ -1,3 +1,5 @@
 # 本课设的图/截图是成果与参考，需入库（覆盖父目录对 *.png 的忽略）
 !figures/exp01/
 !figures/exp01/**
+!figures/exp02/
+!figures/exp02/*.png

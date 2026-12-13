@@ -23,7 +23,7 @@ from pzneuro.neural.membrane_mrg import (mrg_ion_current, mrg_gate_rhs,
                                          C_NODE, C_AXOLEMMA, C_MY_EFF, G_MY_EFF,
                                          RHO_PA, GAP_PA)
 
-FIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figures")
+FIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figures", "exp01")
 os.makedirs(FIG, exist_ok=True)
 FREQS = [5.0, 10.0, 20.0, 40.0, 50.0, 66.0, 80.0, 100.0, 200.0, 500.0, 2000.0]
 
@@ -112,10 +112,12 @@ N, is_node, rhs_mrg = build_mrg()
 m0, h0, p0, s0 = mrg_steady_state(V_REST_MRG)
 y0 = np.concatenate([np.full(N, V_REST_MRG), np.zeros(N),
                      np.full(N, m0), np.full(N, h0), np.full(N, p0), np.full(N, s0)])
-# 无输入跑到稳态（作为线性化点）
+# 无输入求稳态（warm-up 作初值 + root-finding 精修）
 from scipy.integrate import solve_ivp
-yst = solve_ivp(lambda t, y: rhs_mrg(y), (0, 200), y0, method="BDF",
-                rtol=1e-8, atol=1e-8).y[:, -1]
+from scipy.optimize import root
+yw = solve_ivp(lambda t, y: rhs_mrg(y), (0, 2000), y0, method="BDF",
+               rtol=1e-8, atol=1e-8).y[:, -1]
+yst = root(rhs_mrg, yw, method="hybr", tol=1e-12).x
 A_mrg = jacobian(rhs_mrg, yst)
 C_a = np.where(is_node, C_NODE, C_AXOLEMMA)
 B_mrg = np.concatenate([1.0 / C_a, np.zeros(5 * N)])

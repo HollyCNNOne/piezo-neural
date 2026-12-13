@@ -64,13 +64,13 @@ $$H(s) = C(sI-A)^{-1}B, \qquad \text{set } s=j2\pi f \text{ to obtain } H(f)$$
 | | DC gain | resonance peak | passband edge ωp (−3 dB) | stopband edge ωs (−40 dB) |
 |---|---|---|---|---|
 | **HH** | 0.858 | **66 Hz / +9.0 dB** | 252.6 Hz | 18.6 kHz |
-| **MRG** | 3.212 | none | 9.5 Hz | 2.46 kHz |
+| **MRG** | 498.6 | none | 0.165 Hz | 16.8 Hz |
 
 (αp = 3 dB, αs = 40 dB)
 
 ![Filter specifications](../../figures/exp01/exp01_filter_spec.png)
 
-**Key finding**: myelin (MRG) lowers the cutoff frequency from **252.6 Hz to 9.5 Hz (about 26×)** while raising the DC gain from **0.86 to 3.21** — in the small-signal current→voltage response, myelin makes the membrane a **much stronger low-pass** in two senses: a narrower passband (the myelin capacitance $C_{my}$ sharply narrows the passband) and a lower resting resistance (raising the DC gain).
+**Key finding**: myelin (MRG) lowers the cutoff frequency from **252.6 Hz to 0.165 Hz (about 1500×)** while raising the DC gain from **0.86 to 498.6** — in the small-signal current→voltage response, myelin makes the membrane a **much stronger low-pass** in two senses: a narrower passband (the internode axolemma's slow RC sharply narrows the passband) and a higher resting resistance (raising the DC gain).
 
 ### 3.3 Multi-frequency engineering proof (ruling out an accidental single point)
 
@@ -81,7 +81,7 @@ Injecting 11 frequencies (5–2000 Hz) of equal-amplitude sinusoidal current and
 | Frequency (Hz) | 5 | 10 | 20 | 40 | 50 | **66** | 80 | 100 | 200 | 500 | 2000 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | HH output | 0.87 | 0.92 | 1.10 | 1.74 | 2.11 | **2.42** | 2.26 | 1.80 | 0.78 | 0.30 | 0.08 |
-| MRG output | 2.73 | 2.26 | 1.89 | 1.49 | 1.33 | 1.11 | 0.96 | 0.80 | 0.41 | 0.16 | 0.04 |
+| MRG output | 14.15 | 7.87 | 4.22 | 2.16 | 1.73 | 1.30 | 1.07 | 0.85 | 0.41 | 0.16 | 0.04 |
 
 The HH peak is a **smooth continuous bump** (rising then falling), while MRG decreases **monotonically** — ruling out the possibility that "66 Hz" is an isolated, accidental single point.
 
