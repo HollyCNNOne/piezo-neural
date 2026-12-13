@@ -167,19 +167,27 @@ rank 2 在 0.075 ↔ 0.135 之间非单调跳变，幅度高达 0.1，远远超�
 
 ## 7. 代码与图清单
 
+### 代码（`python/`）
+
 | 文件 | 状态 |
 |---|---|
-| `python/exp02_fim_hh.py` | ✅ |
-| `python/exp02_ellipse.py` | ✅ |
-| `python/exp02_ensemble.py` | ✅ |
-| `python/exp02_eps_convergence.py` | ✅ |
-| `python/exp02_fim_mrg.py` | ❌ 需重做 |
-| `python/exp02_mrg_cutoff_sweep.py` | ❌ 需重做 |
-| `python/exp02_eigval_spectrum.py` | ⚠️ HH 半边 ✅，MRG 半边需重做 |
+| `exp02_fim_hh.py` | ✅ |
+| `exp02_ellipse.py` | ✅ |
+| `exp02_ensemble.py` | ✅ |
+| `exp02_eps_convergence.py` | ✅ |
+| `exp02_eigval_spectrum.py` | ✅（图1：HH 良态谱 + MRG 病态 I-V） |
+| `exp02_mrg_iv.py` | ✅（§4 双稳态 I-V + ε 跳变） |
+| `exp02_fim_mrg.py` | ❌ 作废（FIM 不适用） |
+| `exp02_mrg_cutoff_sweep.py` | ❌ 作废（大信号，同受影响） |
+| `exp01_mrg_root_check.py` | ✅（exp01 MRG 稳态重查） |
+
+### 图（`figures/exp02/`）
 
 | 图 | 状态 |
 |---|---|
-| `figures/exp02/exp02_eigval_spectrum.png` | ⚠️ HH 半边可用 |
-| `figures/exp02/exp02_eigvec.png` | ✅ |
-| `figures/exp02/exp02_ellipse.png` | ✅ |
-| `figures/exp02/exp02_ensemble.png` | ✅ |
+| `exp02_eigval_spectrum.png` | ✅（图1） |
+| `exp02_eigvec.png` | ✅（图2） |
+| `exp02_ellipse.png` | ✅（图3） |
+| `exp02_ensemble.png` | ✅（图4） |
+| `exp02_mrg_eps.png` | ✅（图5） |
+| `exp02_mrg_iv.png` | ✅（图6） |
